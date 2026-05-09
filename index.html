@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>일정관리 TODO</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f0f2f5;
+      --surface: #ffffff;
+      --surface2: #f8f9fa;
+      --border: #e2e8f0;
+      --text: #1a202c;
+      --text-muted: #718096;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --accent-light: #eef2ff;
+      --red: #ef4444;
+      --red-light: #fef2f2;
+      --yellow: #f59e0b;
+      --yellow-light: #fffbeb;
+      --green: #10b981;
+      --green-light: #ecfdf5;
+      --blue: #3b82f6;
+      --blue-light: #eff6ff;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,.12);
+    }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── SIDEBAR ── */
+    .app { display: flex; height: 100vh; overflow: hidden; }
+
+    .sidebar {
+      width: 260px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 16px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px 20px;
+      font-size: 20px; font-weight: 700; color: var(--accent);
+    }
+    .logo-icon { font-size: 28px; }
+
+    .sidebar-label {
+      font-size: 11px; font-weight: 600; color: var(--text-muted);
+      letter-spacing: .08em; text-transform: uppercase;
+      padding: 12px 12px 4px;
+    }
+
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 8px;
+      cursor: pointer; font-size: 14px; font-weight: 500;
+      color: var(--text-muted); transition: all .15s;
+      border: none; background: none; width: 100%; text-align: left;
+    }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: var(--accent-light); color: var(--accent); }
+    .nav-item .badge {
+      margin-left: auto; background: var(--accent); color: #fff;
+      font-size: 11px; font-weight: 700; border-radius: 99px;
+      padding: 1px 7px; min-width: 20px; text-align: center;
+    }
+    .nav-item.active .badge { background: var(--accent); }
+
+    .category-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .add-cat-btn {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 12px; border-radius: 8px;
+      cursor: pointer; font-size: 13px; color: var(--text-muted);
+      border: none; background: none; width: 100%; text-align: left;
+      transition: all .15s;
+    }
+    .add-cat-btn:hover { background: var(--surface2); color: var(--text); }
+
+    /* ── MAIN ── */
+    .main {
+      flex: 1; overflow-y: auto;
+      display: flex; flex-direction: column;
+    }
+
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 16px 28px; display: flex; align-items: center; gap: 16px;
+      position: sticky; top: 0; z-index: 10;
+    }
+
+    .topbar h1 { font-size: 20px; font-weight: 700; flex: 1; }
+
+    .search-wrap {
+      position: relative; flex: 1; max-width: 340px;
+    }
+    .search-wrap input {
+      width: 100%; padding: 8px 12px 8px 36px;
+      border: 1px solid var(--border); border-radius: 8px;
+      font-size: 14px; background: var(--surface2);
+      outline: none; transition: border-color .15s;
+    }
+    .search-wrap input:focus { border-color: var(--accent); background: #fff; }
+    .search-icon {
+      position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); font-size: 15px;
+    }
+
+    .btn {
+      padding: 9px 18px; border-radius: 8px; font-size: 14px;
+      font-weight: 600; cursor: pointer; border: none;
+      transition: all .15s; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-ghost { background: none; color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+
+    /* ── STATS ── */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      padding: 24px 28px 0;
+    }
+    .stat-card {
+      background: var(--surface); border-radius: var(--radius);
+      padding: 18px 20px; box-shadow: var(--shadow);
+    }
+    .stat-card .stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .stat-card .stat-value { font-size: 28px; font-weight: 700; line-height: 1; }
+    .stat-card .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .stat-card.s-total .stat-value { color: var(--accent); }
+    .stat-card.s-done .stat-value { color: var(--green); }
+    .stat-card.s-today .stat-value { color: var(--blue); }
+    .stat-card.s-urgent .stat-value { color: var(--red); }
+
+    /* ── CONTENT ── */
+    .content { padding: 20px 28px 40px; display: flex; flex-direction: column; gap: 20px; }
+
+    /* ── FILTERS ── */
+    .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .filter-chip {
+      padding: 5px 14px; border-radius: 99px; font-size: 13px;
+      font-weight: 500; cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted);
+      transition: all .15s;
+    }
+    .filter-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    .sort-select {
+      margin-left: auto; padding: 5px 10px; border-radius: 8px;
+      border: 1px solid var(--border); font-size: 13px;
+      background: var(--surface); color: var(--text); cursor: pointer;
+      outline: none;
+    }
+
+    /* ── TASK LIST ── */
+    .task-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .task-group-label {
+      font-size: 12px; font-weight: 600; color: var(--text-muted);
+      letter-spacing: .06em; text-transform: uppercase;
+      padding: 8px 0 2px;
+    }
+
+    .task-card {
+      background: var(--surface); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 14px 18px;
+      display: flex; align-items: flex-start; gap: 14px;
+      transition: box-shadow .15s, transform .15s;
+      border-left: 4px solid transparent;
+      cursor: default;
+    }
+    .task-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-1px); }
+    .task-card.done { opacity: .55; }
+    .task-card.priority-high { border-left-color: var(--red); }
+    .task-card.priority-medium { border-left-color: var(--yellow); }
+    .task-card.priority-low { border-left-color: var(--green); }
+
+    .task-check {
+      width: 20px; height: 20px; border-radius: 6px;
+      border: 2px solid var(--border); flex-shrink: 0;
+      cursor: pointer; display: flex; align-items: center;
+      justify-content: center; margin-top: 1px;
+      transition: all .15s; background: #fff;
+    }
+    .task-check:hover { border-color: var(--accent); }
+    .task-check.checked { background: var(--green); border-color: var(--green); }
+    .task-check.checked::after { content: '✓'; color: #fff; font-size: 12px; font-weight: 700; }
+
+    .task-body { flex: 1; min-width: 0; }
+    .task-title {
+      font-size: 15px; font-weight: 500; line-height: 1.4;
+      word-break: break-word;
+    }
+    .task-card.done .task-title { text-decoration: line-through; color: var(--text-muted); }
+    .task-desc { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+    .task-meta {
+      display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 11px; font-weight: 600; padding: 2px 8px;
+      border-radius: 99px; letter-spacing: .03em;
+    }
+    .tag-cat { background: var(--accent-light); color: var(--accent); }
+    .tag-priority-high { background: var(--red-light); color: var(--red); }
+    .tag-priority-medium { background: var(--yellow-light); color: var(--yellow); }
+    .tag-priority-low { background: var(--green-light); color: var(--green); }
+    .tag-date { background: var(--surface2); color: var(--text-muted); }
+    .tag-date.overdue { background: var(--red-light); color: var(--red); }
+    .tag-date.today { background: var(--blue-light); color: var(--blue); }
+
+    .task-actions {
+      display: flex; gap: 4px; flex-shrink: 0; opacity: 0; transition: opacity .15s;
+    }
+    .task-card:hover .task-actions { opacity: 1; }
+    .icon-btn {
+      width: 30px; height: 30px; border-radius: 6px;
+      border: none; cursor: pointer; display: flex;
+      align-items: center; justify-content: center; font-size: 14px;
+      background: none; color: var(--text-muted); transition: all .15s;
+    }
+    .icon-btn:hover { background: var(--surface2); color: var(--text); }
+    .icon-btn.del:hover { background: var(--red-light); color: var(--red); }
+
+    /* ── EMPTY STATE ── */
+    .empty {
+      text-align: center; padding: 60px 20px;
+      color: var(--text-muted); font-size: 15px;
+    }
+    .empty .empty-icon { font-size: 52px; margin-bottom: 16px; }
+
+    /* ── PROGRESS ── */
+    .progress-bar-wrap {
+      background: var(--border); border-radius: 99px;
+      height: 6px; margin-top: 8px; overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%; background: var(--green);
+      border-radius: 99px; transition: width .4s;
+    }
+
+    /* ── MODAL ── */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,.35);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100; opacity: 0; pointer-events: none;
+      transition: opacity .2s;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--surface); border-radius: 16px;
+      box-shadow: var(--shadow-lg); width: 100%; max-width: 500px;
+      padding: 28px; transform: translateY(12px);
+      transition: transform .2s;
+    }
+    .modal-backdrop.open .modal { transform: translateY(0); }
+
+    .modal h2 { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block; font-size: 13px; font-weight: 600;
+      color: var(--text-muted); margin-bottom: 6px;
+    }
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      width: 100%; padding: 10px 12px; border-radius: 8px;
+      border: 1px solid var(--border); font-size: 14px;
+      font-family: inherit; background: var(--surface2);
+      outline: none; transition: border-color .15s; color: var(--text);
+    }
+    .form-group input:focus,
+    .form-group textarea:focus,
+    .form-group select:focus {
+      border-color: var(--accent); background: #fff;
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .modal-footer {
+      display: flex; gap: 10px; justify-content: flex-end; margin-top: 24px;
+    }
+
+    /* ── CALENDAR ── */
+    .calendar-wrap {
+      background: var(--surface); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 20px;
+    }
+    .cal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .cal-header h3 { font-size: 16px; font-weight: 700; }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    }
+    .cal-day-label {
+      text-align: center; font-size: 11px; font-weight: 600;
+      color: var(--text-muted); padding: 4px 0;
+    }
+    .cal-cell {
+      aspect-ratio: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: flex-start;
+      padding: 6px 4px; border-radius: 8px; cursor: pointer;
+      transition: background .15s; font-size: 13px;
+      position: relative;
+    }
+    .cal-cell:hover { background: var(--surface2); }
+    .cal-cell.other-month { color: var(--border); }
+    .cal-cell.today { background: var(--accent-light); font-weight: 700; color: var(--accent); }
+    .cal-cell.has-tasks::after {
+      content: ''; position: absolute; bottom: 5px;
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--accent);
+    }
+    .cal-cell.today.has-tasks::after { background: var(--accent-hover); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .stats-row { grid-template-columns: repeat(2,1fr); padding: 16px; }
+      .content { padding: 12px 16px 32px; }
+      .topbar { padding: 12px 16px; }
+    }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">✅</span> TODO
+    </div>
+
+    <div class="sidebar-label">보기</div>
+    <button class="nav-item active" data-view="all" onclick="setView(this,'all')">
+      📋 전체 일정
+      <span class="badge" id="badge-all">0</span>
+    </button>
+    <button class="nav-item" data-view="today" onclick="setView(this,'today')">
+      📅 오늘 할 일
+      <span class="badge" id="badge-today">0</span>
+    </button>
+    <button class="nav-item" data-view="upcoming" onclick="setView(this,'upcoming')">
+      📆 예정된 일정
+      <span class="badge" id="badge-upcoming">0</span>
+    </button>
+    <button class="nav-item" data-view="done" onclick="setView(this,'done')">
+      ✔️ 완료됨
+      <span class="badge" id="badge-done">0</span>
+    </button>
+    <button class="nav-item" data-view="calendar" onclick="setView(this,'calendar')">
+      🗓️ 달력 보기
+    </button>
+
+    <div class="sidebar-label" style="margin-top:8px">카테고리</div>
+    <div id="cat-nav"></div>
+    <button class="add-cat-btn" onclick="promptAddCategory()">+ 카테고리 추가</button>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <div class="main">
+    <div class="topbar">
+      <h1 id="view-title">전체 일정</h1>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="search-input" placeholder="검색..." oninput="renderTasks()" />
+      </div>
+      <button class="btn btn-primary" onclick="openModal()">+ 추가</button>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card s-total">
+        <div class="stat-label">전체 일정</div>
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="progress-bar-wrap"><div class="progress-bar" id="stat-progress" style="width:0%"></div></div>
+      </div>
+      <div class="stat-card s-done">
+        <div class="stat-label">완료됨</div>
+        <div class="stat-value" id="stat-done">0</div>
+        <div class="stat-sub" id="stat-done-pct">0% 달성</div>
+      </div>
+      <div class="stat-card s-today">
+        <div class="stat-label">오늘 마감</div>
+        <div class="stat-value" id="stat-today">0</div>
+        <div class="stat-sub">오늘 날짜 기준</div>
+      </div>
+      <div class="stat-card s-urgent">
+        <div class="stat-label">기한 초과</div>
+        <div class="stat-value" id="stat-overdue">0</div>
+        <div class="stat-sub">미완료 기준</div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- FILTER ROW -->
+      <div class="filter-row" id="filter-row">
+        <span class="filter-chip active" data-filter="all" onclick="setFilter(this,'all')">전체</span>
+        <span class="filter-chip" data-filter="active" onclick="setFilter(this,'active')">미완료</span>
+        <span class="filter-chip" data-filter="done" onclick="setFilter(this,'done')">완료</span>
+        <span class="filter-chip" data-filter="high" onclick="setFilter(this,'high')">🔴 높음</span>
+        <span class="filter-chip" data-filter="medium" onclick="setFilter(this,'medium')">🟡 보통</span>
+        <span class="filter-chip" data-filter="low" onclick="setFilter(this,'low')">🟢 낮음</span>
+        <select class="sort-select" id="sort-select" onchange="renderTasks()">
+          <option value="created">생성순</option>
+          <option value="due">마감일순</option>
+          <option value="priority">우선순위순</option>
+          <option value="title">이름순</option>
+        </select>
+      </div>
+
+      <!-- TASK LIST / CALENDAR -->
+      <div id="task-list" class="task-list"></div>
+      <div id="calendar-view" style="display:none"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MODAL ── -->
+<div class="modal-backdrop" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <h2 id="modal-title">새 일정 추가</h2>
+    <div class="form-group">
+      <label>제목 *</label>
+      <input type="text" id="f-title" placeholder="할 일을 입력하세요" />
+    </div>
+    <div class="form-group">
+      <label>설명</label>
+      <textarea id="f-desc" placeholder="상세 내용 (선택)"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>마감일</label>
+        <input type="date" id="f-date" />
+      </div>
+      <div class="form-group">
+        <label>우선순위</label>
+        <select id="f-priority">
+          <option value="medium">🟡 보통</option>
+          <option value="high">🔴 높음</option>
+          <option value="low">🟢 낮음</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>카테고리</label>
+      <select id="f-category"></select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">취소</button>
+      <button class="btn btn-primary" onclick="saveTask()">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let tasks = JSON.parse(localStorage.getItem('todo_tasks') || '[]');
+let categories = JSON.parse(localStorage.getItem('todo_cats') || '["업무","개인","학습","건강"]');
+let currentView = 'all';
+let currentFilter = 'all';
+let editingId = null;
+
+const CAT_COLORS = ['#6366f1','#10b981','#f59e0b','#3b82f6','#ef4444','#8b5cf6','#ec4899','#14b8a6'];
+
+function save() {
+  localStorage.setItem('todo_tasks', JSON.stringify(tasks));
+  localStorage.setItem('todo_cats', JSON.stringify(categories));
+}
+
+// ─── DATE UTILS ──────────────────────────────────────────────────────────────
+function today() { return new Date().toISOString().slice(0,10); }
+
+function dateLabel(d) {
+  if (!d) return null;
+  const t = today();
+  if (d === t) return { text: '오늘', cls: 'today' };
+  if (d < t) return { text: d + ' 기한초과', cls: 'overdue' };
+  const diff = Math.round((new Date(d) - new Date(t)) / 86400000);
+  if (diff === 1) return { text: '내일', cls: '' };
+  return { text: d, cls: '' };
+}
+
+// ─── VIEWS ───────────────────────────────────────────────────────────────────
+const VIEW_TITLES = {
+  all: '전체 일정', today: '오늘 할 일', upcoming: '예정된 일정',
+  done: '완료됨', calendar: '달력 보기'
+};
+
+function setView(el, view) {
+  currentView = view;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('view-title').textContent = VIEW_TITLES[view] || view;
+  document.getElementById('filter-row').style.display = view === 'calendar' ? 'none' : 'flex';
+  document.getElementById('task-list').style.display = view === 'calendar' ? 'none' : 'flex';
+  document.getElementById('calendar-view').style.display = view === 'calendar' ? 'block' : 'none';
+  if (view === 'calendar') renderCalendar();
+  else renderTasks();
+}
+
+function setFilter(el, filter) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  renderTasks();
+}
+
+// ─── FILTER TASKS ─────────────────────────────────────────────────────────────
+function getFiltered() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const sort = document.getElementById('sort-select').value;
+  const t = today();
+
+  let list = tasks.filter(task => {
+    if (q && !task.title.toLowerCase().includes(q) && !(task.desc||'').toLowerCase().includes(q)) return false;
+
+    // view filter
+    if (currentView === 'today') {
+      if (task.done || task.date !== t) return false;
+    } else if (currentView === 'upcoming') {
+      if (task.done || !task.date || task.date <= t) return false;
+    } else if (currentView === 'done') {
+      if (!task.done) return false;
+    } else if (currentView.startsWith('cat:')) {
+      if (task.category !== currentView.slice(4)) return false;
+    }
+
+    // chip filter
+    if (currentFilter === 'active' && task.done) return false;
+    if (currentFilter === 'done' && !task.done) return false;
+    if (currentFilter === 'high' && task.priority !== 'high') return false;
+    if (currentFilter === 'medium' && task.priority !== 'medium') return false;
+    if (currentFilter === 'low' && task.priority !== 'low') return false;
+
+    return true;
+  });
+
+  const PRI = { high: 0, medium: 1, low: 2 };
+  if (sort === 'due') list.sort((a,b) => (a.date||'9999') < (b.date||'9999') ? -1 : 1);
+  else if (sort === 'priority') list.sort((a,b) => PRI[a.priority] - PRI[b.priority]);
+  else if (sort === 'title') list.sort((a,b) => a.title.localeCompare(b.title));
+  else list.sort((a,b) => b.id - a.id);
+
+  return list;
+}
+
+// ─── RENDER TASKS ─────────────────────────────────────────────────────────────
+function renderTasks() {
+  updateStats();
+  updateBadges();
+  updateCatNav();
+
+  const list = getFiltered();
+  const container = document.getElementById('task-list');
+
+  if (!list.length) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📭</div>일정이 없습니다</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(task => {
+    const dl = dateLabel(task.date);
+    const catColor = CAT_COLORS[categories.indexOf(task.category) % CAT_COLORS.length] || '#6366f1';
+    return `
+    <div class="task-card priority-${task.priority} ${task.done ? 'done' : ''}" id="task-${task.id}">
+      <div class="task-check ${task.done ? 'checked' : ''}" onclick="toggleDone(${task.id})"></div>
+      <div class="task-body">
+        <div class="task-title">${escHtml(task.title)}</div>
+        ${task.desc ? `<div class="task-desc">${escHtml(task.desc)}</div>` : ''}
+        <div class="task-meta">
+          ${task.category ? `<span class="tag tag-cat" style="background:${catColor}22;color:${catColor}">${escHtml(task.category)}</span>` : ''}
+          <span class="tag tag-priority-${task.priority}">${{high:'높음',medium:'보통',low:'낮음'}[task.priority]}</span>
+          ${dl ? `<span class="tag tag-date ${dl.cls}">📅 ${dl.text}</span>` : ''}
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="icon-btn" onclick="openModal(${task.id})" title="편집">✏️</button>
+        <button class="icon-btn del" onclick="deleteTask(${task.id})" title="삭제">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── STATS ────────────────────────────────────────────────────────────────────
+function updateStats() {
+  const t = today();
+  const total = tasks.length;
+  const done = tasks.filter(x => x.done).length;
+  const todayCnt = tasks.filter(x => !x.done && x.date === t).length;
+  const overdue = tasks.filter(x => !x.done && x.date && x.date < t).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-done').textContent = done;
+  document.getElementById('stat-done-pct').textContent = pct + '% 달성';
+  document.getElementById('stat-today').textContent = todayCnt;
+  document.getElementById('stat-overdue').textContent = overdue;
+  document.getElementById('stat-progress').style.width = pct + '%';
+}
+
+function updateBadges() {
+  const t = today();
+  document.getElementById('badge-all').textContent = tasks.filter(x=>!x.done).length;
+  document.getElementById('badge-today').textContent = tasks.filter(x=>!x.done&&x.date===t).length;
+  document.getElementById('badge-upcoming').textContent = tasks.filter(x=>!x.done&&x.date&&x.date>t).length;
+  document.getElementById('badge-done').textContent = tasks.filter(x=>x.done).length;
+}
+
+// ─── CATEGORY NAV ─────────────────────────────────────────────────────────────
+function updateCatNav() {
+  const nav = document.getElementById('cat-nav');
+  nav.innerHTML = categories.map((cat,i) => {
+    const color = CAT_COLORS[i % CAT_COLORS.length];
+    const cnt = tasks.filter(x=>x.category===cat&&!x.done).length;
+    const active = currentView === 'cat:'+cat ? 'active' : '';
+    return `<button class="nav-item ${active}" onclick="setCatView(this,'${escAttr(cat)}')" style="${active?`background:${color}22;color:${color}`:''}">
+      <span class="category-dot" style="background:${color}"></span>
+      ${escHtml(cat)}
+      ${cnt ? `<span class="badge" style="background:${color}">${cnt}</span>` : ''}
+    </button>`;
+  }).join('');
+}
+
+function setCatView(el, cat) {
+  currentView = 'cat:'+cat;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('view-title').textContent = cat;
+  document.getElementById('filter-row').style.display = 'flex';
+  document.getElementById('task-list').style.display = 'flex';
+  document.getElementById('calendar-view').style.display = 'none';
+  renderTasks();
+}
+
+// ─── CALENDAR ─────────────────────────────────────────────────────────────────
+let calYear, calMonth;
+
+function renderCalendar(year, month) {
+  const now = new Date();
+  if (year === undefined) year = calYear || now.getFullYear();
+  if (month === undefined) month = calMonth !== undefined ? calMonth : now.getMonth();
+  calYear = year; calMonth = month;
+
+  const taskDates = new Set(tasks.filter(t=>t.date).map(t=>t.date));
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month+1, 0).getDate();
+  const t = today();
+
+  const DAYS = ['일','월','화','수','목','금','토'];
+  const MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+
+  let cells = '';
+  // prev month padding
+  const prevDays = new Date(year, month, 0).getDate();
+  for (let i = firstDay-1; i >= 0; i--)
+    cells += `<div class="cal-cell other-month">${prevDays-i}</div>`;
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dateStr === t;
+    const hasTasks = taskDates.has(dateStr);
+    cells += `<div class="cal-cell ${isToday?'today':''} ${hasTasks?'has-tasks':''}" onclick="calDayClick('${dateStr}')">${d}</div>`;
+  }
+  // next month padding
+  const remaining = 42 - firstDay - daysInMonth;
+  for (let d = 1; d <= remaining; d++)
+    cells += `<div class="cal-cell other-month">${d}</div>`;
+
+  document.getElementById('calendar-view').innerHTML = `
+    <div class="calendar-wrap">
+      <div class="cal-header">
+        <button class="btn btn-ghost" onclick="renderCalendar(${year},${month-1})">‹</button>
+        <h3>${year}년 ${MONTHS[month]}</h3>
+        <button class="btn btn-ghost" onclick="renderCalendar(${year},${month+1})">›</button>
+      </div>
+      <div class="cal-grid">
+        ${DAYS.map(d=>`<div class="cal-day-label">${d}</div>`).join('')}
+        ${cells}
+      </div>
+    </div>
+    <div class="task-list" id="cal-task-list" style="margin-top:16px"></div>`;
+}
+
+function calDayClick(date) {
+  const dayTasks = tasks.filter(t=>t.date===date);
+  const list = document.getElementById('cal-task-list');
+  if (!dayTasks.length) { list.innerHTML = `<div class="empty" style="padding:20px">📭 해당 날짜에 일정이 없습니다</div>`; return; }
+  list.innerHTML = `<div class="task-group-label">${date} 일정</div>` +
+    dayTasks.map(task => {
+      const catColor = CAT_COLORS[categories.indexOf(task.category) % CAT_COLORS.length] || '#6366f1';
+      return `<div class="task-card priority-${task.priority} ${task.done?'done':''}">
+        <div class="task-check ${task.done?'checked':''}" onclick="toggleDone(${task.id});calDayClick('${date}')"></div>
+        <div class="task-body">
+          <div class="task-title">${escHtml(task.title)}</div>
+          <div class="task-meta">
+            ${task.category?`<span class="tag tag-cat" style="background:${catColor}22;color:${catColor}">${escHtml(task.category)}</span>`:''}
+            <span class="tag tag-priority-${task.priority}">${{high:'높음',medium:'보통',low:'낮음'}[task.priority]}</span>
+          </div>
+        </div>
+        <div class="task-actions" style="opacity:1">
+          <button class="icon-btn" onclick="openModal(${task.id})">✏️</button>
+          <button class="icon-btn del" onclick="deleteTask(${task.id});calDayClick('${date}')">🗑️</button>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+// ─── MODAL ────────────────────────────────────────────────────────────────────
+function populateCatSelect() {
+  const sel = document.getElementById('f-category');
+  sel.innerHTML = `<option value="">카테고리 없음</option>` +
+    categories.map(c=>`<option value="${escAttr(c)}">${escHtml(c)}</option>`).join('');
+}
+
+function openModal(id) {
+  editingId = id || null;
+  populateCatSelect();
+  document.getElementById('modal-title').textContent = id ? '일정 편집' : '새 일정 추가';
+  if (id) {
+    const task = tasks.find(t=>t.id===id);
+    document.getElementById('f-title').value = task.title;
+    document.getElementById('f-desc').value = task.desc || '';
+    document.getElementById('f-date').value = task.date || '';
+    document.getElementById('f-priority').value = task.priority;
+    document.getElementById('f-category').value = task.category || '';
+  } else {
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-desc').value = '';
+    document.getElementById('f-date').value = '';
+    document.getElementById('f-priority').value = 'medium';
+    document.getElementById('f-category').value = '';
+  }
+  document.getElementById('modal').classList.add('open');
+  setTimeout(()=>document.getElementById('f-title').focus(), 200);
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  editingId = null;
+}
+
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal')) closeModal();
+}
+
+function saveTask() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { document.getElementById('f-title').focus(); return; }
+
+  if (editingId) {
+    const task = tasks.find(t=>t.id===editingId);
+    task.title    = title;
+    task.desc     = document.getElementById('f-desc').value.trim();
+    task.date     = document.getElementById('f-date').value;
+    task.priority = document.getElementById('f-priority').value;
+    task.category = document.getElementById('f-category').value;
+  } else {
+    tasks.push({
+      id: Date.now(),
+      title,
+      desc:     document.getElementById('f-desc').value.trim(),
+      date:     document.getElementById('f-date').value,
+      priority: document.getElementById('f-priority').value,
+      category: document.getElementById('f-category').value,
+      done: false,
+      created: Date.now()
+    });
+  }
+
+  save();
+  closeModal();
+  if (currentView === 'calendar') renderCalendar();
+  else renderTasks();
+}
+
+// ─── TASK ACTIONS ─────────────────────────────────────────────────────────────
+function toggleDone(id) {
+  const task = tasks.find(t=>t.id===id);
+  task.done = !task.done;
+  save();
+  renderTasks();
+}
+
+function deleteTask(id) {
+  if (!confirm('이 일정을 삭제할까요?')) return;
+  tasks = tasks.filter(t=>t.id!==id);
+  save();
+  if (currentView === 'calendar') renderCalendar();
+  else renderTasks();
+}
+
+// ─── CATEGORY MGMT ───────────────────────────────────────────────────────────
+function promptAddCategory() {
+  const name = prompt('새 카테고리 이름을 입력하세요:');
+  if (!name || !name.trim()) return;
+  const n = name.trim();
+  if (categories.includes(n)) { alert('이미 존재하는 카테고리입니다.'); return; }
+  categories.push(n);
+  save();
+  updateCatNav();
+}
+
+// ─── KEYBOARD ────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+    e.preventDefault();
+    document.getElementById('search-input').focus();
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+    e.preventDefault(); openModal();
+  }
+  if (e.key === 'Enter' && document.getElementById('modal').classList.contains('open')) {
+    if (e.target.tagName !== 'TEXTAREA') { e.preventDefault(); saveTask(); }
+  }
+});
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) { return String(s).replace(/"/g,'&quot;'); }
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+// sample data for first launch
+if (!tasks.length) {
+  const t = today();
+  const tom = new Date(); tom.setDate(tom.getDate()+1);
+  const tomStr = tom.toISOString().slice(0,10);
+  tasks = [
+    { id:1, title:'프로젝트 기획안 작성', desc:'1분기 로드맵 포함', date:t, priority:'high', category:'업무', done:false, created:1 },
+    { id:2, title:'운동 30분', desc:'', date:t, priority:'medium', category:'건강', done:true, created:2 },
+    { id:3, title:'React 강의 듣기', desc:'섹션 4~6', date:tomStr, priority:'medium', category:'학습', done:false, created:3 },
+    { id:4, title:'장보기', desc:'우유, 계란, 빵', date:'', priority:'low', category:'개인', done:false, created:4 },
+  ];
+  save();
+}
+
+renderTasks();
+</script>
+</body>
+</html>

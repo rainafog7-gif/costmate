@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BLACK DESSERT — 블랙디저트</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;600&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --dark: #141414;
+      --card: #1a1a1a;
+      --border: #2a2a2a;
+      --gold: #c9a96e;
+      --gold-light: #e8c990;
+      --white: #f5f0ea;
+      --muted: #888;
+      --naver: #03c75a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--black);
+      color: var(--white);
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 99px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 60px;
+      background: linear-gradient(to bottom, rgba(10,10,10,0.95), transparent);
+      backdrop-filter: blur(8px);
+      transition: background .3s;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 700; letter-spacing: .12em;
+      color: var(--gold);
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-size: 13px; font-weight: 500; letter-spacing: .08em;
+      color: var(--muted); text-decoration: none; text-transform: uppercase;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-store-btn {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--naver); color: #fff;
+      padding: 9px 18px; border-radius: 6px;
+      font-size: 13px; font-weight: 600;
+      text-decoration: none; transition: opacity .2s;
+      letter-spacing: .02em;
+    }
+    .nav-store-btn:hover { opacity: .85; }
+    .naver-icon { font-size: 16px; font-weight: 900; font-family: sans-serif; }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 120px 40px 80px;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 40%, rgba(201,169,110,.08) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(201,169,110,.04) 0%, transparent 60%);
+    }
+    .hero-line {
+      width: 1px; height: 80px; background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+      margin: 0 auto 40px;
+    }
+    .hero-badge {
+      font-size: 11px; font-weight: 600; letter-spacing: .2em;
+      color: var(--gold); text-transform: uppercase;
+      border: 1px solid rgba(201,169,110,.4);
+      padding: 6px 20px; border-radius: 99px;
+      margin-bottom: 28px; display: inline-block;
+    }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(52px, 9vw, 100px);
+      font-weight: 700; line-height: 1;
+      letter-spacing: .04em;
+      background: linear-gradient(135deg, #e8c990 0%, #c9a96e 40%, #a07840 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+    .hero-sub {
+      font-size: clamp(14px, 2vw, 18px);
+      color: var(--muted); letter-spacing: .25em;
+      text-transform: uppercase; margin-bottom: 40px;
+    }
+    .hero-desc {
+      font-size: 15px; color: #aaa; line-height: 1.8;
+      max-width: 480px; margin: 0 auto 52px;
+    }
+    .hero-cta {
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    }
+    .btn-gold {
+      padding: 14px 36px; border-radius: 6px;
+      background: linear-gradient(135deg, #c9a96e, #a07840);
+      color: #0a0a0a; font-size: 14px; font-weight: 700;
+      letter-spacing: .06em; text-transform: uppercase;
+      text-decoration: none; transition: all .2s;
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(201,169,110,.4); }
+    .btn-outline {
+      padding: 14px 36px; border-radius: 6px;
+      border: 1px solid rgba(201,169,110,.5);
+      color: var(--gold); font-size: 14px; font-weight: 600;
+      letter-spacing: .06em; text-transform: uppercase;
+      text-decoration: none; transition: all .2s;
+    }
+    .btn-outline:hover { background: rgba(201,169,110,.08); border-color: var(--gold); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex; align-items: center; gap: 20px;
+      padding: 0 60px;
+    }
+    .divider-line { flex: 1; height: 1px; background: var(--border); }
+    .divider-diamond {
+      width: 8px; height: 8px; background: var(--gold);
+      transform: rotate(45deg); flex-shrink: 0;
+    }
+
+    /* ── SECTION ── */
+    section { padding: 100px 60px; max-width: 1200px; margin: 0 auto; }
+
+    .section-label {
+      font-size: 11px; font-weight: 600; letter-spacing: .2em;
+      color: var(--gold); text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 700; line-height: 1.2; margin-bottom: 20px;
+    }
+    .section-desc { font-size: 15px; color: var(--muted); line-height: 1.8; max-width: 540px; }
+
+    /* ── PRODUCTS ── */
+    #products { padding: 100px 60px; max-width: 1300px; margin: 0 auto; }
+
+    .products-header { text-align: center; margin-bottom: 64px; }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    .product-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all .3s;
+      position: relative;
+    }
+    .product-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(201,169,110,.4);
+      box-shadow: 0 24px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(201,169,110,.15);
+    }
+    .product-card::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(201,169,110,.04) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .product-img-wrap {
+      width: 100%; aspect-ratio: 4/3;
+      background: #222; overflow: hidden;
+      position: relative;
+    }
+    .product-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .4s;
+    }
+    .product-card:hover .product-img-wrap img { transform: scale(1.06); }
+
+    /* 이미지가 없을 때 placeholder */
+    .product-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #1e1e1e, #252525);
+      color: var(--border);
+      gap: 12px;
+    }
+    .product-placeholder .ph-icon { font-size: 52px; opacity: .5; }
+    .product-placeholder .ph-text { font-size: 12px; letter-spacing: .08em; color: #444; }
+
+    .product-badge {
+      position: absolute; top: 16px; left: 16px;
+      background: var(--gold); color: #0a0a0a;
+      font-size: 10px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; padding: 4px 12px; border-radius: 99px;
+    }
+
+    .product-body { padding: 28px; }
+    .product-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px; font-weight: 600; margin-bottom: 10px;
+    }
+    .product-desc { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+    .product-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 20px; border-top: 1px solid var(--border);
+    }
+    .product-price {
+      font-size: 22px; font-weight: 700; color: var(--gold);
+      letter-spacing: .02em;
+    }
+    .product-price span { font-size: 13px; font-weight: 400; color: var(--muted); }
+    .product-btn {
+      padding: 9px 20px; border-radius: 6px;
+      background: transparent; border: 1px solid rgba(201,169,110,.5);
+      color: var(--gold); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: all .2s; text-decoration: none;
+      letter-spacing: .04em;
+    }
+    .product-btn:hover { background: var(--gold); color: #0a0a0a; }
+
+    /* ── BRAND STORY ── */
+    .story-wrap {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+    }
+    .story-img {
+      aspect-ratio: 1; background: var(--card);
+      border: 1px solid var(--border); border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 80px; color: #333;
+      /* ★ 실제 이미지로 바꾸려면:
+         background: url('YOUR_IMAGE.jpg') center/cover;
+      */
+    }
+    .story-content { display: flex; flex-direction: column; gap: 24px; }
+    .story-content p { font-size: 15px; color: #aaa; line-height: 1.9; }
+    .story-tags { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+    .story-tag {
+      font-size: 12px; font-weight: 600; letter-spacing: .08em;
+      color: var(--gold); border: 1px solid rgba(201,169,110,.3);
+      padding: 5px 16px; border-radius: 99px;
+    }
+
+    /* ── NAVER STORE BANNER ── */
+    .store-banner {
+      background: linear-gradient(135deg, #111 0%, #1a1a1a 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 60px;
+      text-align: center;
+      position: relative; overflow: hidden;
+      margin: 0 60px 100px;
+    }
+    .store-banner::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 100%, rgba(3,199,90,.06) 0%, transparent 70%);
+    }
+    .store-banner h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(24px, 4vw, 40px); font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .store-banner p { font-size: 15px; color: var(--muted); margin-bottom: 36px; line-height: 1.7; }
+    .naver-btn {
+      display: inline-flex; align-items: center; gap: 12px;
+      background: var(--naver); color: #fff;
+      padding: 16px 40px; border-radius: 8px;
+      font-size: 16px; font-weight: 700;
+      text-decoration: none; transition: all .2s;
+      letter-spacing: .02em;
+    }
+    .naver-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(3,199,90,.4); }
+    .naver-btn-icon { font-size: 20px; }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 48px 60px;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; flex-wrap: wrap;
+    }
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; font-weight: 700; color: var(--gold);
+    }
+    .footer-copy { font-size: 13px; color: #444; }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: 13px; color: #555; text-decoration: none; transition: color .2s; }
+    .footer-links a:hover { color: var(--gold); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      section, #products { padding: 60px 24px; }
+      .products-grid { grid-template-columns: 1fr; }
+      .story-wrap { grid-template-columns: 1fr; gap: 40px; }
+      .store-banner { margin: 0 24px 60px; padding: 40px 24px; }
+      footer { padding: 32px 24px; flex-direction: column; align-items: flex-start; }
+      .divider { padding: 0 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── NAV ── -->
+  <nav>
+    <a class="nav-logo" href="#">BLACK DESSERT</a>
+    <ul class="nav-links">
+      <li><a href="#products">상품</a></li>
+      <li><a href="#story">브랜드</a></li>
+      <li><a href="#store">구매하기</a></li>
+    </ul>
+    <a class="nav-store-btn" href="https://smartstore.naver.com/blackdessert" target="_blank">
+      <span class="naver-icon">N</span> 네이버 스마트스토어
+    </a>
+  </nav>
+
+  <!-- ── HERO ── -->
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-line"></div>
+    <div class="hero-badge">Handmade Dessert</div>
+    <h1>BLACK<br>DESSERT</h1>
+    <p class="hero-sub">블랙디저트</p>
+    <p class="hero-desc">
+      정성껏 만든 수제 디저트.<br>
+      르뱅쿠키, 브라우니, 버터떡으로 완성되는 특별한 순간.
+    </p>
+    <div class="hero-cta">
+      <a class="btn-gold" href="#products">상품 보기</a>
+      <a class="btn-outline" href="https://smartstore.naver.com/blackdessert" target="_blank">스토어 방문</a>
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+
+  <!-- ── PRODUCTS ── -->
+  <div id="products">
+    <div class="products-header">
+      <div class="section-label">Our Products</div>
+      <h2 class="section-title">시그니처 디저트</h2>
+    </div>
+
+    <div class="products-grid">
+
+      <!-- 르뱅쿠키 -->
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- ★ 실제 이미지: <img src="levain.jpg" alt="르뱅쿠키"> -->
+          <div class="product-placeholder">
+            <div class="ph-icon">🍪</div>
+            <div class="ph-text">르뱅쿠키 이미지</div>
+          </div>
+          <div class="product-badge">Best Seller</div>
+        </div>
+        <div class="product-body">
+          <div class="product-name">르뱅쿠키</div>
+          <p class="product-desc">
+            겉은 바삭하고 속은 촉촉한 뉴욕 스타일 쿠키.<br>
+            풍부한 버터 향과 진한 초콜릿의 조화.
+          </p>
+          <div class="product-footer">
+            <div class="product-price">
+              0,000원 <span>/ 1개</span>
+              <!-- ★ 가격 수정: 숫자만 바꾸면 됩니다 -->
+            </div>
+            <a class="product-btn" href="https://smartstore.naver.com/blackdessert" target="_blank">구매하기</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 브라우니 -->
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- ★ 실제 이미지: <img src="brownie.jpg" alt="브라우니"> -->
+          <div class="product-placeholder">
+            <div class="ph-icon">🍫</div>
+            <div class="ph-text">브라우니 이미지</div>
+          </div>
+        </div>
+        <div class="product-body">
+          <div class="product-name">브라우니</div>
+          <p class="product-desc">
+            진한 다크 초콜릿으로 완성된 클래식 브라우니.<br>
+            묵직하고 촉촉한 식감이 특징.
+          </p>
+          <div class="product-footer">
+            <div class="product-price">
+              0,000원 <span>/ 1개</span>
+              <!-- ★ 가격 수정 -->
+            </div>
+            <a class="product-btn" href="https://smartstore.naver.com/blackdessert" target="_blank">구매하기</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 버터떡 -->
+      <div class="product-card">
+        <div class="product-img-wrap">
+          <!-- ★ 실제 이미지: <img src="buttertteok.jpg" alt="버터떡"> -->
+          <div class="product-placeholder">
+            <div class="ph-icon">🍡</div>
+            <div class="ph-text">버터떡 이미지</div>
+          </div>
+          <div class="product-badge" style="background:#e8c990">New</div>
+        </div>
+        <div class="product-body">
+          <div class="product-name">버터떡</div>
+          <p class="product-desc">
+            고소한 버터와 쫄깃한 떡의 만남.<br>
+            한국 전통 떡에 디저트 감성을 더했습니다.
+          </p>
+          <div class="product-footer">
+            <div class="product-price">
+              0,000원 <span>/ 1개</span>
+              <!-- ★ 가격 수정 -->
+            </div>
+            <a class="product-btn" href="https://smartstore.naver.com/blackdessert" target="_blank">구매하기</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+
+  <!-- ── BRAND STORY ── -->
+  <section id="story">
+    <div class="story-wrap">
+      <div class="story-img">
+        🖤
+        <!-- ★ 대표 이미지로 바꾸려면:
+          style="background: url('logo.jpg') center/cover; font-size:0"
+        -->
+      </div>
+      <div class="story-content">
+        <div class="section-label">Brand Story</div>
+        <h2 class="section-title">블랙디저트의<br>이야기</h2>
+        <p>
+          블랙디저트는 정직한 재료와 정성스러운 손길로<br>
+          만들어지는 수제 디저트 브랜드입니다.
+        </p>
+        <p>
+          매일 신선하게 제조되는 르뱅쿠키, 브라우니, 버터떡으로<br>
+          일상의 작은 행복을 전달합니다.
+        </p>
+        <div class="story-tags">
+          <span class="story-tag">수제 제조</span>
+          <span class="story-tag">당일 생산</span>
+          <span class="story-tag">신선 배송</span>
+          <span class="story-tag">정직한 재료</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><div class="divider-line"></div><div class="divider-diamond"></div><div class="divider-line"></div></div>
+
+  <!-- ── NAVER STORE BANNER ── -->
+  <div id="store" style="padding-top: 80px;">
+    <div class="store-banner">
+      <h2>네이버 스마트스토어에서<br>지금 바로 주문하세요</h2>
+      <p>
+        안전한 네이버 페이 결제 · 빠른 배송<br>
+        리뷰 & 포인트 적립 혜택까지
+      </p>
+      <a class="naver-btn" href="https://smartstore.naver.com/blackdessert" target="_blank">
+        <span class="naver-btn-icon">N</span>
+        네이버 스마트스토어 바로가기
+      </a>
+    </div>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-logo">BLACK DESSERT</div>
+    <div class="footer-copy">© 2025 블랙디저트. All rights reserved.</div>
+    <div class="footer-links">
+      <a href="https://smartstore.naver.com/blackdessert" target="_blank">스마트스토어</a>
+      <a href="#products">상품</a>
+      <a href="#story">브랜드</a>
+    </div>
+  </footer>
+
+</body>
+</html>
